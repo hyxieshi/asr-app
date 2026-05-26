@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.user.asr-app</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/xikeyoumeipaizhao/codeHub/asr-app/.venv/bin/python3</string>
+        <string>/Users/xikeyoumeipaizhao/codeHub/asr-app/main.py</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <false/>
+    <key>WorkingDirectory</key>
+    <string>/Users/xikeyoumeipaizhao/codeHub/asr-app</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/tmp/asr-app.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/asr-app.err</string>
+</dict>
+</plist>
