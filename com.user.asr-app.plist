@@ -6,15 +6,15 @@
     <string>com.user.asr-app</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/xikeyoumeipaizhao/codeHub/asr-app/.venv/bin/python3</string>
-        <string>/Users/xikeyoumeipaizhao/codeHub/asr-app/main.py</string>
+        <string>/path/to/asr-app/.venv/bin/python3</string>
+        <string>/path/to/asr-app/main.py</string>
     </array>
     <key>RunAtLoad</key>
     <true/>
     <key>KeepAlive</key>
     <false/>
     <key>WorkingDirectory</key>
-    <string>/Users/xikeyoumeipaizhao/codeHub/asr-app</string>
+    <string>/path/to/asr-app</string>
     <key>EnvironmentVariables</key>
     <dict>
         <key>PATH</key>

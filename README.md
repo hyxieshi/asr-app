@@ -61,7 +61,7 @@ python3 main.py
   "max_duration": 60,
   "omlx_url": "http://127.0.0.1:8080/v1/audio/transcriptions",
   "omlx_model": "Qwen3-ASR-1.7B-8bit",
-  "omlx_api_key": "xikeyoumeipaizhao"
+  "omlx_api_key": "your-api-key"
 }
 ```
 
