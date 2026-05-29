@@ -58,11 +58,13 @@ class HotkeyListener:
         self._thread = None
         self._running = False
         self._active_keycode = None
+        self._cached_hk = None
 
     def start(self):
         if self._running:
             return
         self._running = True
+        self._cached_hk = load().get("hotkey", {})
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
 
@@ -73,46 +75,49 @@ class HotkeyListener:
 
     def _run(self):
         def callback(proxy, _type, event, refcon):
-            if not self._running:
-                return event
-            if _type not in (Quartz.kCGEventKeyDown, Quartz.kCGEventKeyUp,
-                             Quartz.kCGEventFlagsChanged):
-                return event
-            ns_flags = Quartz.CGEventGetFlags(event)
-            flags = _modifier_flags(ns_flags)
-            keycode = Quartz.CGEventGetIntegerValueField(
-                event, Quartz.kCGKeyboardEventKeycode
-            )
-            if self.setup_mode and _type == Quartz.kCGEventKeyDown:
-                cfg = load()
-                cfg["hotkey"]["ctrl"] = flags["ctrl"]
-                cfg["hotkey"]["option"] = flags["option"]
-                cfg["hotkey"]["cmd"] = flags["cmd"]
-                cfg["hotkey"]["shift"] = flags["shift"]
-                cfg["hotkey"]["keycode"] = keycode
-                cfg["hotkey"]["key_name"] = KEYCODE_MAP.get(keycode, f"Key{keycode}")
-                save(cfg)
-                self.setup_mode = False
-                if self.setup_callback:
-                    self.setup_callback(cfg["hotkey"])
-                return None
-            if self.setup_mode:
-                return event
-            cfg = load()
-            hk = cfg["hotkey"]
-            if _type == Quartz.kCGEventKeyDown and _hotkey_matches(hk, flags, keycode):
-                if self._active_keycode == keycode:
+            try:
+                if not self._running:
+                    return event
+                if _type not in (Quartz.kCGEventKeyDown, Quartz.kCGEventKeyUp,
+                                 Quartz.kCGEventFlagsChanged):
+                    return event
+                ns_flags = Quartz.CGEventGetFlags(event)
+                flags = _modifier_flags(ns_flags)
+                keycode = Quartz.CGEventGetIntegerValueField(
+                    event, Quartz.kCGKeyboardEventKeycode
+                )
+                if self.setup_mode and _type == Quartz.kCGEventKeyDown:
+                    cfg = load()
+                    cfg["hotkey"]["ctrl"] = flags["ctrl"]
+                    cfg["hotkey"]["option"] = flags["option"]
+                    cfg["hotkey"]["cmd"] = flags["cmd"]
+                    cfg["hotkey"]["shift"] = flags["shift"]
+                    cfg["hotkey"]["keycode"] = keycode
+                    cfg["hotkey"]["key_name"] = KEYCODE_MAP.get(keycode, f"Key{keycode}")
+                    save(cfg)
+                    self.setup_mode = False
+                    self._cached_hk = cfg["hotkey"]
+                    if self.setup_callback:
+                        self.setup_callback(cfg["hotkey"])
                     return None
-                self._active_keycode = keycode
-                if self.on_press:
-                    self.on_press()
-                return None
-            if _type == Quartz.kCGEventKeyUp and keycode == self._active_keycode:
-                self._active_keycode = None
-                if self.on_release:
-                    self.on_release()
-                return None
-            return event
+                if self.setup_mode:
+                    return event
+                hk = self._cached_hk or load().get("hotkey", {})
+                if _type == Quartz.kCGEventKeyDown and _hotkey_matches(hk, flags, keycode):
+                    if self._active_keycode == keycode:
+                        return None
+                    self._active_keycode = keycode
+                    if self.on_press:
+                        self.on_press()
+                    return None
+                if _type == Quartz.kCGEventKeyUp and keycode == self._active_keycode:
+                    self._active_keycode = None
+                    if self.on_release:
+                        self.on_release()
+                    return None
+                return event
+            except Exception:
+                return event
 
         event_mask = (
             (1 << Quartz.kCGEventKeyDown)

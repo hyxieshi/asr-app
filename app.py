@@ -79,7 +79,7 @@ class AsrApp(rumps.App):
             requests.get(
                 cfg["omlx_url"].rsplit("/", 1)[0] + "/models",
                 headers={"Authorization": f"Bearer {cfg['omlx_api_key']}"},
-                timeout=3,
+                timeout=2,
             )
             return True
         except Exception:
